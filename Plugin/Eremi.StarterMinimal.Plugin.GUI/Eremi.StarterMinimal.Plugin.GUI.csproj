@@ -1,0 +1,15 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <AvaloniaUseCompiledBindingsByDefault>true</AvaloniaUseCompiledBindingsByDefault>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <AvaloniaResource Include="Localization\Strings.csv" />
+    <AvaloniaResource Include="Assets\Glyph\*.svg" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Eremi.Plugin.GUI.Pack" Version="[$(EremiPacksVersion)]" />
+    <ProjectReference Include="..\Eremi.StarterMinimal.Plugin.DTO\Eremi.StarterMinimal.Plugin.DTO.csproj" />
+  </ItemGroup>
+</Project>

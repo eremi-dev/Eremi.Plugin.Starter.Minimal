@@ -1,0 +1,13 @@
+{
+  "schemaVersion": 1,
+  "guid": "42e05893-b2ef-4ca0-9a8d-3f558a2a0e33",
+  "pluginName": "Plugin Starter Minimal",
+  "version": "1.0.0",
+  "folderName": "plugin-starter-minimal",
+  "pluginId": "plugin-starter-minimal",
+  "ids": ["plugin-starter-minimal"],
+  "connectors": {
+    "uses": [],
+    "provides": []
+  }
+}

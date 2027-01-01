@@ -1,0 +1,98 @@
+{
+  // "build and check Eremi" runs before every F5 (.vscode/launch.json). It builds the plugin, builds its server half and
+  // checks the Eremi that launch.json starts: it stops with a clear sentence and the download link when that Eremi is
+  // missing or older than the packages this plugin builds against. First it stops the local test server if that runs this
+  // plugin: on Windows a running test server keeps the server half's DLL open, so the build could not replace it.
+  //
+  // "build, check Eremi and the test server" (F5 entry "Eremi + test server") then makes sure the test server runs the new
+  // build - dev-server/README.md. It runs in a terminal of its own, because it asks before it installs anything.
+  //
+  // EremiAppPath must name the same Eremi as "program" in launch.json - change both when Eremi lives somewhere else.
+  //
+  // "package the plugin" (Terminal > Run Task) builds the installable zip in Release and copies it as
+  // <plugin>-<version>.zip into the folder you type - empty = your Downloads folder. The version follows
+  // EremiPluginVersionMode in Plugin/Directory.Build.props; the last line of the output names the file.
+  "version": "2.0.0",
+  "tasks": [
+    {
+      "label": "build and check Eremi",
+      "type": "process",
+      "command": "dotnet",
+      "windows": {
+        "args": [
+          "build", "${workspaceFolder}/Plugin/Eremi.StarterMinimal.Plugin.GUI/Eremi.StarterMinimal.Plugin.GUI.csproj",
+          "-t:Build;EremiPrepareDevStart",
+          "-p:EremiAppPath=${env:LOCALAPPDATA}/Programs/Eremi/Eremi.exe"
+        ]
+      },
+      "osx": {
+        "args": [
+          "build", "${workspaceFolder}/Plugin/Eremi.StarterMinimal.Plugin.GUI/Eremi.StarterMinimal.Plugin.GUI.csproj",
+          "-t:Build;EremiPrepareDevStart",
+          "-p:EremiAppPath=${userHome}/Applications/Eremi/Eremi.app/Contents/MacOS/Eremi"
+        ]
+      },
+      "linux": {
+        "args": [
+          "build", "${workspaceFolder}/Plugin/Eremi.StarterMinimal.Plugin.GUI/Eremi.StarterMinimal.Plugin.GUI.csproj",
+          "-t:Build;EremiPrepareDevStart",
+          "-p:EremiAppPath=${userHome}/.local/share/eremi/Eremi"
+        ]
+      },
+      "problemMatcher": "$msCompile",
+      "group": "build",
+      "dependsOn": ["stop the test server for the build"]
+    },
+    {
+      "label": "stop the test server for the build",
+      "type": "process",
+      "windows": {
+        "command": "powershell.exe",
+        "args": ["-NoProfile", "-ExecutionPolicy", "Bypass", "-File", "${workspaceFolder}/dev-server/ensure.ps1", "-BeforeBuild"]
+      },
+      "osx": { "command": "sh", "args": ["${workspaceFolder}/dev-server/ensure.sh", "--before-build"] },
+      "linux": { "command": "sh", "args": ["${workspaceFolder}/dev-server/ensure.sh", "--before-build"] },
+      "presentation": { "reveal": "silent", "panel": "shared" },
+      "problemMatcher": []
+    },
+    {
+      "label": "check the test server",
+      "type": "process",
+      "windows": {
+        "command": "powershell.exe",
+        "args": ["-NoProfile", "-ExecutionPolicy", "Bypass", "-File", "${workspaceFolder}/dev-server/ensure.ps1"]
+      },
+      "osx": { "command": "sh", "args": ["${workspaceFolder}/dev-server/ensure.sh"] },
+      "linux": { "command": "sh", "args": ["${workspaceFolder}/dev-server/ensure.sh"] },
+      // Questions are answered here: the terminal comes to the front and takes the keyboard.
+      "presentation": { "reveal": "always", "focus": true, "panel": "dedicated", "clear": true },
+      "problemMatcher": []
+    },
+    {
+      "label": "build, check Eremi and the test server",
+      "dependsOrder": "sequence",
+      "dependsOn": ["build and check Eremi", "check the test server"],
+      "problemMatcher": []
+    },
+    {
+      "label": "package the plugin",
+      "type": "process",
+      "command": "dotnet",
+      "args": [
+        "build", "${workspaceFolder}/Plugin/Eremi.StarterMinimal.Plugin.Pack/Eremi.StarterMinimal.Plugin.Pack.csproj",
+        "-c", "Release", "-t:PackagePlugin",
+        "-p:PluginPackageDir=${input:packageFolder}"
+      ],
+      "presentation": { "reveal": "always" },
+      "problemMatcher": "$msCompile"
+    }
+  ],
+  "inputs": [
+    {
+      "id": "packageFolder",
+      "type": "promptString",
+      "description": "Folder for the plugin package (leave empty for your Downloads folder)",
+      "default": ""
+    }
+  ]
+}

@@ -1,0 +1,12 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <ItemGroup>
+    <!-- EF Core + the Npgsql provider come transitively from Eremi.Plugin.API.Pack — no direct ref needed.
+         When you add a DbContext + migrations, add Microsoft.EntityFrameworkCore.Design (PrivateAssets=all)
+         here so `dotnet ef` works. -->
+    <PackageReference Include="Eremi.Plugin.API.Pack" Version="[$(EremiPacksVersion)]" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\Eremi.StarterMinimal.Plugin.DTO\Eremi.StarterMinimal.Plugin.DTO.csproj" />
+  </ItemGroup>
+</Project>

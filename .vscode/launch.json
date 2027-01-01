@@ -1,0 +1,41 @@
+{
+  // F5: build the plugin, check the installed Eremi and start it with this repository's plugin loaded (debugger attached).
+  // Eremi then shows the development plugin picker on every workspace open; pick this plugin there.
+  //
+  // "program" is the default install folder of Eremi. Installed somewhere else (for example /opt/eremi/Eremi from the
+  // Linux package)? Change "program" in both configurations below AND the matching EremiAppPath in .vscode/tasks.json, so
+  // the check before the start looks at the same Eremi.
+  "version": "0.2.0",
+  "configurations": [
+    {
+      "name": "Eremi with this plugin",
+      "type": "coreclr",
+      "request": "launch",
+      "preLaunchTask": "build and check Eremi",
+      "windows": { "program": "${env:LOCALAPPDATA}/Programs/Eremi/Eremi.exe" },
+      "osx": { "program": "${userHome}/Applications/Eremi/Eremi.app/Contents/MacOS/Eremi" },
+      "linux": { "program": "${userHome}/.local/share/eremi/Eremi" },
+      // The only switch for development plugins: Eremi scans this folder for *.Plugin.GUI / *.Plugin.API build outputs.
+      "args": ["--eremi-dev-plugins-root", "${workspaceFolder}/Plugin"],
+      "cwd": "${workspaceFolder}",
+      "console": "internalConsole",
+      "justMyCode": true
+    },
+    {
+      // The same, plus the local test server: online workspaces on it run this plugin's server half from the build.
+      // Before the start it makes sure the test server is installed and runs the new build - it asks before it installs
+      // anything (dev-server/README.md). In Eremi: New workspace > Online > http://127.0.0.1:6100.
+      "name": "Eremi + test server",
+      "type": "coreclr",
+      "request": "launch",
+      "preLaunchTask": "build, check Eremi and the test server",
+      "windows": { "program": "${env:LOCALAPPDATA}/Programs/Eremi/Eremi.exe" },
+      "osx": { "program": "${userHome}/Applications/Eremi/Eremi.app/Contents/MacOS/Eremi" },
+      "linux": { "program": "${userHome}/.local/share/eremi/Eremi" },
+      "args": ["--eremi-dev-plugins-root", "${workspaceFolder}/Plugin"],
+      "cwd": "${workspaceFolder}",
+      "console": "internalConsole",
+      "justMyCode": true
+    }
+  ]
+}
